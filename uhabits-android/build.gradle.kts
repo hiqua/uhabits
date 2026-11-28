@@ -97,6 +97,9 @@ android {
     }
     buildFeatures.viewBinding = true
     lint.abortOnError = false
+    testOptions {
+        animationsDisabled = true
+    }
 }
 
 mokkery {
