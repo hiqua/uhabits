@@ -34,6 +34,8 @@ import org.isoron.uhabits.acceptance.steps.CommonSteps.verifyDisplaysText
 import org.isoron.uhabits.acceptance.steps.CommonSteps.verifyDisplaysTextInSequence
 import org.isoron.uhabits.acceptance.steps.CommonSteps.verifyDoesNotDisplayText
 import org.isoron.uhabits.acceptance.steps.CommonSteps.verifyShowsScreen
+import org.isoron.uhabits.acceptance.steps.CommonSteps.waitForText
+import org.isoron.uhabits.acceptance.steps.CommonSteps.waitForTextGone
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.clickSave
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.pickColor
 import org.isoron.uhabits.acceptance.steps.EditHabitSteps.pickFrequency
@@ -49,7 +51,6 @@ import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.TOGGLE_COMPL
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.MenuItem.UNARCHIVE
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.clickMenu
 import org.isoron.uhabits.acceptance.steps.ListHabitsSteps.longPressCheckmarks
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -116,7 +117,6 @@ class HabitsTest : BaseUserInterfaceTest() {
     }
 
     @Test
-    @Ignore("flaky: input race drops the first typed character")
     @Throws(Exception::class)
     fun shouldEditHabitBlankDescription() {
         shouldEditHabit("")
@@ -183,9 +183,7 @@ class HabitsTest : BaseUserInterfaceTest() {
         longPressCheckmarks("Wake up early", count = 2)
         clickText("Wake up early")
         verifyShowsScreen(SHOW_HABIT)
-        // TODO: find a better way than sleeping in tests
-        Thread.sleep(2001L)
-        verifyDisplaysText("10%")
+        waitForText("10%")
     }
 
     @Test
@@ -199,9 +197,7 @@ class HabitsTest : BaseUserInterfaceTest() {
         verifyDoesNotDisplayText("Track time")
         verifyDisplaysText("Wake up early")
         longPressCheckmarks("Wake up early", count = 1)
-        // TODO: find a better way than sleeping in tests
-        Thread.sleep(2001L)
-        verifyDoesNotDisplayText("Wake up early")
+        waitForTextGone("Wake up early")
         clickMenu(TOGGLE_COMPLETED)
         verifyDisplaysText("Track time")
         verifyDisplaysText("Wake up early")

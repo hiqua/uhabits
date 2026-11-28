@@ -131,6 +131,16 @@ object CommonSteps : BaseUserInterfaceTest() {
         device.waitForIdle()
     }
 
+    fun waitForText(text: String, timeoutMs: Long = 5000L) {
+        device.wait(Until.hasObject(By.text(text)), timeoutMs)
+        verifyDisplaysText(text)
+    }
+
+    fun waitForTextGone(text: String, timeoutMs: Long = 5000L) {
+        device.wait(Until.gone(By.text(text)), timeoutMs)
+        verifyDoesNotDisplayText(text)
+    }
+
     @Throws(Exception::class)
     fun verifyOpensWebsite(url: String) {
         var browserPkg = "org.chromium.webview_shell"
