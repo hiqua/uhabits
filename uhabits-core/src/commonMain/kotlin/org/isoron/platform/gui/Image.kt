@@ -20,7 +20,6 @@
 package org.isoron.platform.gui
 
 import kotlin.math.abs
-import kotlin.math.min
 
 interface Image {
     val width: Int
@@ -31,35 +30,76 @@ interface Image {
 
     suspend fun export(path: String)
 
-    fun diff(other: Image) {
-        if (width != other.width) error("Width must match: $width !== ${other.width}")
-        if (height != other.height) error("Height must match: $height !== ${other.height}")
+    fun getLuminosities(): DoubleArray {
+        val w = width
+        val h = height
+        val result = DoubleArray(w * h)
+        var idx = 0
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                result[idx++] = getPixel(x, y).luminosity
+            }
+        }
+        return result
+    }
 
-        for (x in 0 until width) {
-            for (y in 0 until height) {
-                val p1 = getPixel(x, y)
-                var l = 1.0
-                for (dx in -2..2) {
-                    if (x + dx < 0 || x + dx >= width) continue
-                    for (dy in -2..2) {
-                        if (y + dy < 0 || y + dy >= height) continue
-                        val p2 = other.getPixel(x + dx, y + dy)
-                        l = min(l, abs(p1.luminosity - p2.luminosity))
-                    }
-                }
+    fun setGrayscalePixels(luminosities: DoubleArray) {
+        val w = width
+        val h = height
+        var idx = 0
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                val l = luminosities[idx++]
                 setPixel(x, y, Color(l, l, l, 1.0))
             }
         }
     }
 
+    fun diff(other: Image) {
+        if (width != other.width) error("Width must match: $width !== ${other.width}")
+        if (height != other.height) error("Height must match: $height !== ${other.height}")
+
+        val w = width
+        val h = height
+        val lum1 = getLuminosities()
+        val lum2 = other.getLuminosities()
+        val out = DoubleArray(w * h)
+
+        for (y in 0 until h) {
+            val rowOffset = y * w
+            val yMin = if (y >= 2) y - 2 else 0
+            val yMax = if (y + 2 < h) y + 2 else h - 1
+            for (x in 0 until w) {
+                val idx = rowOffset + x
+                val l1 = lum1[idx]
+                var l = abs(l1 - lum2[idx])
+                if (l > 0.0) {
+                    val xMin = if (x >= 2) x - 2 else 0
+                    val xMax = if (x + 2 < w) x + 2 else w - 1
+                    outer@ for (ny in yMin..yMax) {
+                        val nRow = ny * w
+                        for (nx in xMin..xMax) {
+                            val d = abs(l1 - lum2[nRow + nx])
+                            if (d < l) {
+                                l = d
+                                if (l == 0.0) break@outer
+                            }
+                        }
+                    }
+                }
+                out[idx] = l
+            }
+        }
+        setGrayscalePixels(out)
+    }
+
     val averageLuminosity: Double
         get() {
+            val luminosities = getLuminosities()
             var luminosity = 0.0
-            for (x in 0 until width) {
-                for (y in 0 until height) {
-                    luminosity += getPixel(x, y).luminosity
-                }
+            for (l in luminosities) {
+                luminosity += l
             }
-            return luminosity / (width * height)
+            return luminosity / luminosities.size
         }
 }

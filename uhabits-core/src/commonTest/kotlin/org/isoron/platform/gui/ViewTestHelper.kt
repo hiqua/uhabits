@@ -16,11 +16,11 @@ suspend fun assertRenders(
     val fileOpener = createTestFileOpener()
     val expectedFile = fileOpener.openResourceFile(path)
     if (expectedFile.exists()) {
-        val expectedImage = expectedFile.toImage()
         val diffImage = expectedFile.toImage()
         diffImage.diff(actualImage)
         val distance = diffImage.averageLuminosity * 100
         if (distance >= 1.0) {
+            val expectedImage = expectedFile.toImage()
             expectedImage.export(failedExpectedPath)
             actualImage.export(failedActualPath)
             diffImage.export(failedDiffPath)

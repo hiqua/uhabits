@@ -51,4 +51,31 @@ class JavaImage(val bufferedImage: BufferedImage) : Image {
     override fun getPixel(x: Int, y: Int): Color {
         return Color(bufferedImage.getRGB(x, y))
     }
+
+    override fun getLuminosities(): DoubleArray {
+        val w = bufferedImage.width
+        val h = bufferedImage.height
+        val pixels = IntArray(w * h)
+        bufferedImage.getRGB(0, 0, w, h, pixels, 0, w)
+        val result = DoubleArray(pixels.size)
+        for (i in pixels.indices) {
+            val rgb = pixels[i]
+            val r = ((rgb shr 16) and 0xFF) / 255.0
+            val g = ((rgb shr 8) and 0xFF) / 255.0
+            val b = (rgb and 0xFF) / 255.0
+            result[i] = 0.21 * r + 0.72 * g + 0.07 * b
+        }
+        return result
+    }
+
+    override fun setGrayscalePixels(luminosities: DoubleArray) {
+        val w = bufferedImage.width
+        val h = bufferedImage.height
+        val pixels = IntArray(luminosities.size)
+        for (i in luminosities.indices) {
+            val v = (luminosities[i].toFloat() * 255.0f + 0.5f).toInt() and 0xFF
+            pixels[i] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        bufferedImage.setRGB(0, 0, w, h, pixels, 0, w)
+    }
 }
