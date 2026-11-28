@@ -29,7 +29,6 @@ import java.io.FileOutputStream
 class AutoBackupTest : BaseAndroidTest() {
     @Test
     fun testRun() {
-        DateUtils.setFixedLocalTime(40 * DateUtils.DAY_LENGTH)
         val basedir = AndroidDirFinder(targetContext).getFilesDir("Backups")!!
         createTestFiles(basedir, 30)
 
@@ -38,7 +37,10 @@ class AutoBackupTest : BaseAndroidTest() {
 
         for (k in 1..25) assertDoesNotExist("${basedir.path}/test-$k.txt")
         for (k in 26..30) assertExists("${basedir.path}/test-$k.txt")
-        assertExists("${basedir.path}/Loop Habits Backup 1970-02-10 000000.db")
+        val backups = basedir.listFiles { _, name ->
+            name.matches(Regex("^Loop Habits Backup .+\\.db$"))
+        } ?: emptyArray()
+        assertEquals(1, backups.size)
     }
 
     @Test

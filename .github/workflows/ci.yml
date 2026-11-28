@@ -82,10 +82,11 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: default
+          target: google_apis
+          profile: Nexus 4
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: ./gradlew :uhabits-android:connectedDebugAndroidTest --no-daemon
+          script: bash .github/scripts/run-android-tests.sh
 
       - name: Upload instrumented test reports
         if: always()
@@ -93,4 +94,6 @@ jobs:
         with:
           name: android-test-reports
           if-no-files-found: ignore
-          path: uhabits-android/build/reports/androidTests
+          path: |
+            uhabits-android/build/reports/androidTests
+            uhabits-android/build/outputs/test-screenshots

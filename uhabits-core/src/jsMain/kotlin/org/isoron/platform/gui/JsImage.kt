@@ -40,6 +40,31 @@ class JsImage(private val canvas: HTMLCanvasElement) : Image {
         data[i + 3] = (color.alpha * 255).toInt()
     }
 
+    override fun getLuminosities(): DoubleArray {
+        val total = width * height
+        val result = DoubleArray(total)
+        val factor = 1.0 / 255.0
+        for (p in 0 until total) {
+            val i = p * 4
+            val r = (data[i] as Number).toDouble() * factor
+            val g = (data[i + 1] as Number).toDouble() * factor
+            val b = (data[i + 2] as Number).toDouble() * factor
+            result[p] = 0.21 * r + 0.72 * g + 0.07 * b
+        }
+        return result
+    }
+
+    override fun setGrayscalePixels(luminosities: DoubleArray) {
+        for (p in luminosities.indices) {
+            val i = p * 4
+            val v = (luminosities[p] * 255).toInt()
+            data[i] = v
+            data[i + 1] = v
+            data[i + 2] = v
+            data[i + 3] = 255
+        }
+    }
+
     override suspend fun export(path: String) {
         ctx.putImageData(imageData, 0.0, 0.0)
         val blob = suspendCoroutine<dynamic> { cont ->
