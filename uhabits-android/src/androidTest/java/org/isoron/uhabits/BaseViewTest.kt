@@ -33,7 +33,6 @@ import org.isoron.uhabits.widgets.WidgetDimensions
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.util.Random
 import kotlin.math.abs
 
 open class BaseViewTest : BaseAndroidTest() {
@@ -113,33 +112,29 @@ open class BaseViewTest : BaseAndroidTest() {
         animator.start()
     }
 
-    private fun colorToArgb(c1: Int): IntArray {
-        return intArrayOf(
-            c1 shr 24 and 0xff, // alpha
-            c1 shr 16 and 0xff, // red
-            c1 shr 8 and 0xff, // green
-            c1 and 0xff // blue
-        )
-    }
-
     private fun distance(b1: Bitmap, b2: Bitmap): Double {
         if (b1.width != b2.width) return 1.0
         if (b1.height != b2.height) return 1.0
-        val random = Random()
-        var distance = 0.0
-        for (x in 0 until b1.width) {
-            for (y in 0 until b1.height) {
-                if (random.nextInt(4) != 0) continue
-                val argb1 = colorToArgb(b1.getPixel(x, y))
-                val argb2 = colorToArgb(b2.getPixel(x, y))
-                distance += abs(argb1[0] - argb2[0]).toDouble()
-                distance += abs(argb1[1] - argb2[1]).toDouble()
-                distance += abs(argb1[2] - argb2[2]).toDouble()
-                distance += abs(argb1[3] - argb2[3]).toDouble()
-            }
+        val width = b1.width
+        val height = b1.height
+        val size = width * height
+        val pixels1 = IntArray(size)
+        val pixels2 = IntArray(size)
+        b1.getPixels(pixels1, 0, width, 0, 0, width, height)
+        b2.getPixels(pixels2, 0, width, 0, 0, width, height)
+        var distance = 0L
+        for (i in 0 until size) {
+            val c1 = pixels1[i]
+            val c2 = pixels2[i]
+            if (c1 == c2) continue
+            distance += abs((c1 ushr 24) - (c2 ushr 24))
+            distance += abs(((c1 shr 16) and 0xff) - ((c2 shr 16) and 0xff))
+            distance += abs(((c1 shr 8) and 0xff) - ((c2 shr 8) and 0xff))
+            distance += abs((c1 and 0xff) - (c2 and 0xff))
         }
-        distance /= 255.0 * 16 * b1.width * b1.height
-        return distance
+        // Scaled by 1/4 to match the expected value of the original 1-in-4 sampling formula
+        // so existing similarityCutoff thresholds across all view tests remain unchanged.
+        return distance / (255.0 * 64.0 * size)
     }
 
     @Throws(IOException::class)
