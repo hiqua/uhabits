@@ -70,10 +70,10 @@ class CheckmarkWidgetTest : BaseViewTest() {
         // A better test would be to capture the intent, but it doesn't seem
         // possible to capture intents sent to BroadcastReceivers.
         button.performClick()
-        sleep(1000)
+        waitUntil { entries.get(today).value == Entry.SKIP }
         assertThat(entries.get(today).value, equalTo(Entry.SKIP))
         button.performClick()
-        sleep(1000)
+        waitUntil { entries.get(today).value == Entry.NO }
         assertThat(entries.get(today).value, equalTo(Entry.NO))
     }
 

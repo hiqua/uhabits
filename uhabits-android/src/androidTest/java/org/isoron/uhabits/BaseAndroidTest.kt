@@ -135,6 +135,17 @@ abstract class BaseAndroidTest : TestCase() {
         }
     }
 
+    protected fun waitUntil(
+        timeoutMs: Long = 5000L,
+        pollIntervalMs: Long = 25L,
+        condition: () -> Boolean
+    ) {
+        val deadline = System.nanoTime() + timeoutMs * 1_000_000L
+        while (!condition() && System.nanoTime() < deadline) {
+            Thread.sleep(pollIntervalMs)
+        }
+    }
+
     protected fun day(offset: Int): LocalDate {
         return getToday().minus(offset)
     }
